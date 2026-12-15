@@ -1,0 +1,59 @@
+[
+  {
+    "id": "acc-checking-01",
+    "ownerName": "Демо Клиент",
+    "iban": "KZ86125KZT5004100100",
+    "balance": 47260.50,
+    "currency": "KZT",
+    "status": "ACTIVE",
+    "type": "CHECKING",
+    "createdAt": "2026-09-03T11:51:02.6958942"
+  },
+  {
+    "id": "acc-savings-01",
+    "ownerName": "Демо Клиент",
+    "iban": "KZ92601KZT7100234800",
+    "balance": 12450.00,
+    "currency": "KZT",
+    "status": "ACTIVE",
+    "type": "SAVINGS",
+    "createdAt": "2026-06-05T11:51:02.6958942",
+    "interestRate": 7.50,
+    "withdrawalLimit": 1500.00
+  },
+  {
+    "id": "acc-credit-01",
+    "ownerName": "Демо Клиент",
+    "iban": "KZ44965KZT3000891200",
+    "balance": -640.00,
+    "currency": "KZT",
+    "status": "ACTIVE",
+    "type": "CREDIT",
+    "createdAt": "2026-08-04T11:51:02.6958942",
+    "creditLimit": 5000.00
+  },
+  {
+    "id": "acc-b87df209",
+    "ownerName": "Демо Клиент",
+    "iban": "KZ64125KZT6875309931",
+    "balance": 500.00,
+    "currency": "KZT",
+    "status": "FROZEN",
+    "type": "SAVINGS",
+    "createdAt": "2026-12-08T13:06:47.936183",
+    "interestRate": 7.50,
+    "withdrawalLimit": 2001.00
+  },
+  {
+    "id": "acc-2c65be64",
+    "ownerName": "Адильжан Бакытжанулы",
+    "iban": "KZ94125KZT8804129578",
+    "balance": 500.00,
+    "currency": "KZT",
+    "status": "ACTIVE",
+    "type": "SAVINGS",
+    "createdAt": "2026-12-15T12:11:24.8501721",
+    "interestRate": 7.50,
+    "withdrawalLimit": 1501.00
+  }
+]

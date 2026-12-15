@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alatau Bank — Онлайн-банкинг</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="/app.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+    <!-- Левая боковая панель навигации -->
+    <aside class="sidebar" aria-label="Навигация">
+        <div class="brand">
+            <div class="brand-logo" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3L4 19h3.4l1.7-3.6h5.8L16.6 19H20L12 3zm-1.6 9.5L12 9l1.6 3.5h-3.2z" fill="currentColor"/>
+                </svg>
+            </div>
+            <div>
+                <div class="brand-name">Alatau Bank</div>
+                <div class="brand-sub">Онлайн-банкинг</div>
+            </div>
+        </div>
+
+        <nav class="nav-list" role="tablist">
+            <button class="nav-item active" data-tab="overview" type="button" role="tab" aria-selected="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+                    <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+                    <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+                    <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+                </svg>
+                <span>Обзор</span>
+            </button>
+            <button class="nav-item" data-tab="accounts" type="button" role="tab" aria-selected="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2.5"/>
+                    <line x1="2" y1="10" x2="22" y2="10"/>
+                    <line x1="6" y1="15" x2="11" y2="15"/>
+                </svg>
+                <span>Счета</span>
+            </button>
+            <button class="nav-item" data-tab="transfers" type="button" role="tab" aria-selected="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17L17 7"/>
+                    <path d="M7 7h10v10"/>
+                </svg>
+                <span>Переводы</span>
+            </button>
+            <button class="nav-item" data-tab="transactions" type="button" role="tab" aria-selected="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"/>
+                    <line x1="8" y1="12" x2="21" y2="12"/>
+                    <line x1="8" y1="18" x2="21" y2="18"/>
+                    <circle cx="4" cy="6" r="1"/>
+                    <circle cx="4" cy="12" r="1"/>
+                    <circle cx="4" cy="18" r="1"/>
+                </svg>
+                <span>Транзакции</span>
+            </button>
+            <button class="nav-item" data-tab="analytics" type="button" role="tab" aria-selected="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18"/>
+                    <path d="M7 14l4-4 4 3 5-6"/>
+                </svg>
+                <span>Аналитика</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="api-badge" id="apiStatusBadge">
+                <span class="status-dot online" id="apiStatusDot"></span>
+                <span id="apiStatusText">Сервис доступен</span>
+            </div>
+            <div class="sidebar-hint">Личный кабинет клиента · KZT</div>
+        </div>
+    </aside>
+
+    <!-- Основная область -->
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1 class="page-title" id="pageTitle">Обзор</h1>
+                <p class="page-subtitle" id="pageSubtitle">Состояние счетов, быстрый перевод и последние операции</p>
+            </div>
+            <div class="topbar-actions">
+                <button class="btn btn-ghost" id="refreshBtn" type="button" title="Обновить данные">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                        <polyline points="21 3 21 9 15 9"/>
+                    </svg>
+                    <span>Обновить</span>
+                </button>
+                <button class="btn btn-primary hidden" id="topbarNewAccountBtn" type="button">
+                    <span>+ Новый счёт</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ВКЛАДКА 1: ОБЗОР -->
+        <section class="tab-panel active" id="tab-overview">
+            <div class="overview-hero-grid">
+                <article class="card hero-balance-card">
+                    <div class="card-label">Совокупный баланс</div>
+                    <div class="hero-amount tabular-nums" id="ovTotalBalance">—</div>
+                    <div class="hero-meta-row">
+                        <span class="meta-chip">Доступно с лимитами: <strong class="tabular-nums" id="ovAvailableBalance">—</strong></span>
+                        <span class="meta-chip" id="ovAccountsCount">Счетов: —</span>
+                    </div>
+                    <div class="hero-cashflow-strip">
+                        <div class="cashflow-stat">
+                            <span class="cashflow-label">Доходы (30 дн.)</span>
+                            <span class="cashflow-value text-income tabular-nums" id="ovIncome30">—</span>
+                        </div>
+                        <div class="cashflow-divider"></div>
+                        <div class="cashflow-stat">
+                            <span class="cashflow-label">Расходы (30 дн.)</span>
+                            <span class="cashflow-value text-expense tabular-nums" id="ovExpense30">—</span>
+                        </div>
+                        <div class="cashflow-divider"></div>
+                        <div class="cashflow-stat">
+                            <span class="cashflow-label">Норма сбережений</span>
+                            <span class="cashflow-value tabular-nums" id="ovSavingsRate">—</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="card quick-transfer-card">
+                    <div class="card-header-inline">
+                        <div>
+                            <h2 class="card-title">Быстрый перевод</h2>
+                            <p class="card-caption">Между счетами или по номеру телефона</p>
+                        </div>
+                    </div>
+                    <div class="segmented-control segmented-sm" role="tablist" aria-label="Режим быстрого перевода">
+                        <button class="seg-btn active" type="button" data-qt-mode="internal" aria-selected="true">Между счетами</button>
+                        <button class="seg-btn" type="button" data-qt-mode="external" aria-selected="false">По телефону</button>
+                    </div>
+                    <form id="quickTransferForm" class="form-stack">
+                        <div class="form-row-2">
+                            <div class="field">
+                                <label for="qtFrom">Откуда</label>
+                                <select id="qtFrom" required></select>
+                            </div>
+                            <div class="field" id="qtToField">
+                                <label for="qtTo">Куда</label>
+                                <select id="qtTo" required></select>
+                            </div>
+                            <div class="field hidden" id="qtPhoneField">
+                                <label for="qtPhone">Телефон получателя</label>
+                                <input id="qtPhone" type="tel" placeholder="+7 777 123 45 67" maxlength="24">
+                            </div>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="field">
+                                <label for="qtAmount">Сумма</label>
+                                <input id="qtAmount" type="number" step="0.01" min="0.01" placeholder="100.00" required>
+                            </div>
+                            <div class="field">
+                                <label for="qtDescription">Комментарий</label>
+                                <input id="qtDescription" type="text" maxlength="100" placeholder="Назначение перевода">
+                            </div>
+                        </div>
+                        <div class="preview-inline" id="qtPreviewBox">
+                            <span class="preview-inline-label">Комиссия:</span>
+                            <span class="preview-inline-value tabular-nums" id="qtPreviewValue">Введите сумму</span>
+                        </div>
+                        <button class="btn btn-primary btn-full" id="qtSubmitBtn" type="submit">
+                            <span class="btn-label">Выполнить перевод</span>
+                        </button>
+                    </form>
+                </article>
+            </div>
+
+            <div class="section-block">
+                <div class="section-head">
+                    <h2 class="section-title">Мои счета</h2>
+                    <button class="link-btn" type="button" data-goto="accounts">Управлять счетами →</button>
+                </div>
+                <div class="mini-accounts-grid" id="ovAccountsGrid"></div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-head">
+                    <h2 class="section-title">Последние 5 операций</h2>
+                    <button class="link-btn" type="button" data-goto="transactions">Вся история →</button>
+                </div>
+                <div class="card table-card">
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Тип</th>
+                                <th>Категория</th>
+                                <th>Описание</th>
+                                <th>Счета</th>
+                                <th class="text-right">Сумма</th>
+                            </tr>
+                            </thead>
+                            <tbody id="ovRecentTxBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 2: СЧЕТА -->
+        <section class="tab-panel" id="tab-accounts">
+            <div class="accounts-toolbar">
+                <p class="toolbar-note">Тарифные условия, лимиты операций и управление статусами счетов.</p>
+            </div>
+            <div class="accounts-grid" id="accountsFullGrid"></div>
+        </section>
+
+        <!-- ВКЛАДКА 3: ПЕРЕВОДЫ -->
+        <section class="tab-panel" id="tab-transfers">
+            <div class="transfers-layout">
+                <article class="card">
+                    <div class="card-header-inline">
+                        <div>
+                            <h2 class="card-title">Новый перевод</h2>
+                            <p class="card-caption">Мгновенный перевод между своими счетами или по номеру телефона</p>
+                        </div>
+                    </div>
+                    <div class="segmented-control" role="tablist" aria-label="Тип перевода">
+                        <button class="seg-btn active" type="button" data-tr-mode="internal" aria-selected="true">Между своими счетами</button>
+                        <button class="seg-btn" type="button" data-tr-mode="external" aria-selected="false">По номеру телефона</button>
+                    </div>
+                    <form id="mainTransferForm" class="form-stack">
+                        <div class="field">
+                            <label for="trFrom">Счёт списания</label>
+                            <select id="trFrom" required></select>
+                        </div>
+
+                        <div class="swap-row" id="trSwapRow">
+                            <button type="button" class="btn btn-ghost btn-sm" id="swapTransferAccountsBtn">
+                                ⇅ Поменять местами
+                            </button>
+                        </div>
+
+                        <div class="field" id="trToField">
+                            <label for="trTo">Счёт зачисления</label>
+                            <select id="trTo" required></select>
+                        </div>
+
+                        <div class="form-row-2 hidden" id="trExternalFields">
+                            <div class="field">
+                                <label for="trPhone">Номер телефона получателя</label>
+                                <input id="trPhone" type="tel" placeholder="+7 777 123 45 67" maxlength="24">
+                            </div>
+                            <div class="field">
+                                <label for="trRecipientName">Имя получателя (необязательно)</label>
+                                <input id="trRecipientName" type="text" placeholder="Например: Данияр" maxlength="60">
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="trAmount">Сумма перевода</label>
+                            <input id="trAmount" type="number" step="0.01" min="0.01" placeholder="250.00" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="trDescription">Назначение платежа</label>
+                            <input id="trDescription" type="text" maxlength="120" placeholder="Например: Пополнение накоплений">
+                        </div>
+
+                        <button class="btn btn-primary btn-full" id="trSubmitBtn" type="submit">
+                            <span class="btn-label">Подтвердить и перевести</span>
+                        </button>
+                    </form>
+                </article>
+
+                <article class="card receipt-card">
+                    <div class="card-header-inline">
+                        <div>
+                            <h2 class="card-title">Расчёт операции</h2>
+                            <p class="card-caption">Комиссия, лимиты и доступный остаток после списания</p>
+                        </div>
+                        <span class="pill pill-neutral" id="trPreviewBadge">Ожидание</span>
+                    </div>
+
+                    <div class="receipt-rows">
+                        <div class="receipt-row">
+                            <span>Счёт списания</span>
+                            <strong id="trPrevAccountType">—</strong>
+                        </div>
+                        <div class="receipt-row hidden" id="trPrevRecipientRow">
+                            <span>Телефон получателя</span>
+                            <strong class="tabular-nums" id="trPrevRecipient">—</strong>
+                        </div>
+                        <div class="receipt-row">
+                            <span>Сумма получателю</span>
+                            <strong class="tabular-nums" id="trPrevAmount">—</strong>
+                        </div>
+                        <div class="receipt-row">
+                            <span>Тариф комиссии</span>
+                            <strong class="tabular-nums" id="trPrevRate">—</strong>
+                        </div>
+                        <div class="receipt-row">
+                            <span>Комиссия банка</span>
+                            <strong class="tabular-nums" id="trPrevFee">—</strong>
+                        </div>
+                        <div class="receipt-divider"></div>
+                        <div class="receipt-row total">
+                            <span>Итого к списанию</span>
+                            <strong class="tabular-nums" id="trPrevTotal">—</strong>
+                        </div>
+                        <div class="receipt-row">
+                            <span>Доступно после операции</span>
+                            <strong class="tabular-nums" id="trPrevAfter">—</strong>
+                        </div>
+                    </div>
+
+                    <div class="preview-status-box" id="trPreviewStatusBox">
+                        Введите сумму перевода для расчёта комиссии и проверки условий.
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 4: ТРАНЗАКЦИИ -->
+        <section class="tab-panel" id="tab-transactions">
+            <article class="card filter-card">
+                <div class="filters-grid">
+                    <div class="field">
+                        <label for="txFilterAccount">Счёт</label>
+                        <select id="txFilterAccount">
+                            <option value="">Все счета</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="txFilterType">Тип операции</label>
+                        <select id="txFilterType">
+                            <option value="">Все типы</option>
+                            <option value="DEPOSIT">Пополнение</option>
+                            <option value="WITHDRAWAL">Снятие</option>
+                            <option value="TRANSFER">Перевод</option>
+                            <option value="EXTERNAL_TRANSFER">Внешний перевод</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="txFilterCategory">Категория</label>
+                        <select id="txFilterCategory">
+                            <option value="">Все категории</option>
+                            <option value="SALARY">Зарплата</option>
+                            <option value="FOOD">Еда и рестораны</option>
+                            <option value="TRANSPORT">Транспорт</option>
+                            <option value="HOUSING">Жильё и ЖКХ</option>
+                            <option value="ENTERTAINMENT">Развлечения</option>
+                            <option value="TRANSFER">Переводы</option>
+                            <option value="OTHER">Прочее</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="txFilterSearch">Поиск</label>
+                        <input id="txFilterSearch" type="search" placeholder="Описание, телефон, ID, IBAN...">
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <span class="filter-counter" id="txFilterCount">Найдено операций: —</span>
+                    <div class="filter-buttons">
+                        <button class="btn btn-ghost btn-sm" id="txResetFiltersBtn" type="button">Сбросить</button>
+                        <button class="btn btn-primary btn-sm" id="txExportCsvBtn" type="button">↓ Скачать CSV</button>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card table-card">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Дата и время</th>
+                            <th>Тип</th>
+                            <th>Категория</th>
+                            <th>Описание</th>
+                            <th>Маршрут / Получатель</th>
+                            <th class="text-right">Комиссия</th>
+                            <th class="text-right">Сумма</th>
+                        </tr>
+                        </thead>
+                        <tbody id="txFullBody"></tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+
+        <!-- ВКЛАДКА 5: АНАЛИТИКА -->
+        <section class="tab-panel" id="tab-analytics">
+            <div class="analytics-controls card">
+                <div class="period-pills" role="group" aria-label="Период анализа">
+                    <button class="period-pill" data-days="7" type="button" aria-pressed="false">7 дней</button>
+                    <button class="period-pill active" data-days="30" type="button" aria-pressed="true">30 дней</button>
+                    <button class="period-pill" data-days="90" type="button" aria-pressed="false">90 дней</button>
+                </div>
+                <div class="analytics-right-controls">
+                    <div class="field analytics-account-field">
+                        <select id="analyticsAccountSelect" aria-label="Счёт для аналитики">
+                            <option value="">Все счета (сводный обзор)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="analyticsExportCsvBtn" type="button">↓ Скачать отчёт (CSV)</button>
+                </div>
+            </div>
+
+            <div class="kpi-grid">
+                <article class="card kpi-card">
+                    <span class="card-label">Текущий баланс</span>
+                    <strong class="kpi-value tabular-nums" id="anTotalBalance">—</strong>
+                    <span class="kpi-sub" id="anAvailableSub">Доступно: —</span>
+                </article>
+                <article class="card kpi-card">
+                    <span class="card-label">Доходы за период</span>
+                    <strong class="kpi-value text-income tabular-nums" id="anIncome">—</strong>
+                    <span class="kpi-sub" id="anTxCountSub">Операций: —</span>
+                </article>
+                <article class="card kpi-card">
+                    <span class="card-label">Расходы за период</span>
+                    <strong class="kpi-value text-expense tabular-nums" id="anExpenses">—</strong>
+                    <span class="kpi-sub" id="anFeesSub">Вкл. комиссии: —</span>
+                </article>
+                <article class="card kpi-card">
+                    <span class="card-label">Норма сбережений</span>
+                    <strong class="kpi-value tabular-nums" id="anSavingsRate">—</strong>
+                    <span class="kpi-sub" id="anNetFlowSub">Чистый поток: —</span>
+                </article>
+            </div>
+
+            <div class="charts-grid">
+                <article class="card chart-card">
+                    <div class="card-header-inline">
+                        <div>
+                            <h2 class="card-title">Расходы по категориям</h2>
+                            <p class="card-caption">Структура списаний за выбранный период</p>
+                        </div>
+                    </div>
+                    <div class="doughnut-layout">
+                        <div class="chart-canvas-wrap chart-square">
+                            <canvas id="categoryDoughnutChart"></canvas>
+                        </div>
+                        <div class="category-legend" id="categoryLegendList"></div>
+                    </div>
+                </article>
+
+                <article class="card chart-card">
+                    <div class="card-header-inline">
+                        <div>
+                            <h2 class="card-title">Динамика операций</h2>
+                            <p class="card-caption">Движение средств по дням</p>
+                        </div>
+                        <div class="chart-mode-toggle">
+                            <button class="mode-btn active" data-chart-mode="cashflow" type="button">Доходы / Расходы</button>
+                            <button class="mode-btn" data-chart-mode="balance" type="button">Баланс</button>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrap chart-wide">
+                        <canvas id="cashflowLineChart"></canvas>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: СОЗДАНИЕ СЧЁТА -->
+<div class="modal-backdrop" id="createAccountModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
+        <div class="modal-header">
+            <h2 id="createModalTitle">Открыть новый счёт</h2>
+            <button class="icon-close-btn" type="button" data-close-modal="createAccountModal" aria-label="Закрыть">✕</button>
+        </div>
+        <form id="createAccountForm" class="form-stack">
+            <div class="field">
+                <label for="caOwnerName">Владелец счёта</label>
+                <input id="caOwnerName" type="text" value="Адильжан Бакытжанулы" required maxlength="80">
+            </div>
+            <div class="form-row-2">
+                <div class="field">
+                    <label for="caType">Тип счёта</label>
+                    <select id="caType" required>
+                        <option value="CHECKING">Текущий счёт (0.5%, 5–50 ₸)</option>
+                        <option value="SAVINGS">Накопительный (1.5%, 10–100 ₸)</option>
+                        <option value="CREDIT">Кредитный счёт (2.5%, 15–200 ₸)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="caCurrency">Валюта</label>
+                    <select id="caCurrency">
+                        <option value="KZT" selected>KZT (₸)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="field">
+                <label for="caInitialDeposit">Начальный взнос</label>
+                <input id="caInitialDeposit" type="number" step="0.01" min="0" value="500.00">
+            </div>
+
+            <div class="form-row-2 conditional-fields hidden" id="caSavingsFields">
+                <div class="field">
+                    <label for="caInterestRate">Ставка (% годовых)</label>
+                    <input id="caInterestRate" type="number" step="0.1" min="0.1" max="100" value="7.50">
+                </div>
+                <div class="field">
+                    <label for="caWithdrawalLimit">Лимит разового списания</label>
+                    <input id="caWithdrawalLimit" type="number" step="10" min="1" value="1500.00">
+                </div>
+            </div>
+
+            <div class="conditional-fields hidden" id="caCreditFields">
+                <div class="field">
+                    <label for="caCreditLimit">Кредитный лимит</label>
+                    <input id="caCreditLimit" type="number" step="100" min="100" value="5000.00">
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-ghost" type="button" data-close-modal="createAccountModal">Отмена</button>
+                <button class="btn btn-primary" id="caSubmitBtn" type="submit">
+                    <span class="btn-label">Открыть счёт</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ПОПОЛНЕНИЕ / СНЯТИЕ -->
+<div class="modal-backdrop" id="cashOpModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cashOpTitle">
+        <div class="modal-header">
+            <h2 id="cashOpTitle">Операция по счёту</h2>
+            <button class="icon-close-btn" type="button" data-close-modal="cashOpModal" aria-label="Закрыть">✕</button>
+        </div>
+        <form id="cashOpForm" class="form-stack">
+            <input type="hidden" id="coAccountId">
+            <input type="hidden" id="coMode">
+            <div class="account-pill-summary" id="coAccountSummary"></div>
+            <div class="form-row-2" id="coAmountCategoryRow">
+                <div class="field">
+                    <label for="coAmount">Сумма</label>
+                    <input id="coAmount" type="number" step="0.01" min="0.01" placeholder="250.00" required>
+                </div>
+                <div class="field" id="coCategoryField">
+                    <label for="coCategory">Категория расхода</label>
+                    <select id="coCategory">
+                        <option value="FOOD">Еда и рестораны</option>
+                        <option value="TRANSPORT">Транспорт</option>
+                        <option value="HOUSING">Жильё и ЖКХ</option>
+                        <option value="ENTERTAINMENT">Развлечения</option>
+                        <option value="OTHER" selected>Прочее</option>
+                    </select>
+                </div>
+            </div>
+            <div class="field">
+                <label for="coDescription">Описание</label>
+                <input id="coDescription" type="text" maxlength="120" placeholder="Комментарий к операции">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" type="button" data-close-modal="cashOpModal">Отмена</button>
+                <button class="btn btn-primary" id="coSubmitBtn" type="submit">
+                    <span class="btn-label">Подтвердить</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ ЗАКРЫТИЯ СЧЁТА -->
+<div class="modal-backdrop" id="confirmCloseModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmCloseTitle">
+        <div class="modal-header">
+            <h2 id="confirmCloseTitle">Закрыть счёт?</h2>
+            <button class="icon-close-btn" type="button" data-close-modal="confirmCloseModal" aria-label="Закрыть">✕</button>
+        </div>
+        <div class="form-stack">
+            <p class="confirm-text" id="confirmCloseText">Вы уверены, что хотите закрыть выбранный счёт?</p>
+            <input type="hidden" id="ccAccountId">
+            <div class="modal-actions">
+                <button class="btn btn-ghost" type="button" data-close-modal="confirmCloseModal">Отмена</button>
+                <button class="btn btn-danger" id="ccConfirmBtn" type="button">
+                    <span class="btn-label">Закрыть счёт</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- КОНТЕЙНЕР TOAST-УВЕДОМЛЕНИЙ -->
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+</body>
+</html>
